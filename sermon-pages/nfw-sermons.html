@@ -1,0 +1,647 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kameron:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+#ccsl {
+  --border:   #dedad0;
+  --text:     #1c1c1c;
+  --text-2:   #6a6760;
+  --text-3:   #a0a09a;
+  --accent:   #488093;
+  --coral:    #f0523d;
+  --tag-ot-bg:#f5ead8;
+  --tag-ot-tx:#8a5a18;
+  --tag-nt-bg:#ddeef5;
+  --tag-nt-tx:#2a6a88;
+  --arr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236a6760' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  font-family: 'Montserrat', Arial, sans-serif;
+  color: var(--text);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+#ccsl *,#ccsl *::before,#ccsl *::after{box-sizing:border-box;margin:0;padding:0}
+
+/*  View toggle  */
+#ccsl .sl-vtog{display:flex;justify-content:center;gap:6px;padding:16px 0 8px}
+#ccsl .sl-vbtn{font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.04em;padding:9px 24px;border:none;background:transparent;color:var(--text-2);cursor:pointer;border-radius:24px;transition:background .15s,color .15s;white-space:nowrap}
+#ccsl .sl-vbtn.on{background:var(--accent);color:#fff}
+#ccsl .sl-vbtn:hover:not(.on){background:rgba(72,128,147,.1);color:var(--accent)}
+
+/*  Date view: filter bar  */
+#ccsl .sl-fb{position:sticky;top:0;z-index:50;background:#f2f1e8;border-bottom:1px solid var(--border)}
+#ccsl .sl-fi{display:flex;align-items:center;gap:4px;padding:10px 0;flex-wrap:wrap;width:100%}
+#ccsl .sl-sw{position:relative;flex:2;min-width:120px}
+#ccsl .sl-sw svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none}
+#ccsl .sl-s{width:100%;padding:8px 8px 8px 28px;font-family:inherit;font-size:14px;font-weight:500;background:transparent;border:none;color:var(--text);outline:none;-webkit-appearance:none}
+#ccsl .sl-s::placeholder{color:var(--text-3)}
+#ccsl .sl-tabs{display:flex;gap:4px;padding:0 4px}
+#ccsl .sl-tab{font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.02em;padding:6px 14px;border:none;background:transparent;color:var(--text-2);cursor:pointer;transition:background .15s,color .15s;white-space:nowrap;border-radius:20px}
+#ccsl .sl-tab.on{background:var(--accent);color:#fff}
+#ccsl .sl-tab:hover:not(.on){background:rgba(0,0,0,.06);color:var(--text)}
+#ccsl .sl-dd{position:relative;flex:1;min-width:140px}
+#ccsl .sl-ddbtn{width:100%;text-align:left;font-family:inherit;font-size:14px;font-weight:500;padding:8px 10px;background:transparent;border:none;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#ccsl .sl-ddbtn.sel{color:var(--accent);font-weight:700}
+#ccsl .sl-ddarr{flex-shrink:0;transition:transform .15s;color:var(--text-3)}
+#ccsl .sl-dd.open .sl-ddarr{transform:rotate(180deg)}
+#ccsl .sl-ddpanel{display:none;position:absolute;top:calc(100% + 2px);left:0;min-width:200px;background:#f2f1e8;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:200;max-height:340px;overflow-y:auto}
+#ccsl .sl-dd.open .sl-ddpanel{display:block}
+#ccsl .sl-ddgrp{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);padding:10px 14px 4px;pointer-events:none;user-select:none}
+#ccsl .sl-dditem{display:flex;align-items:center;width:100%;text-align:left;font-family:inherit;font-size:14px;font-weight:500;color:var(--text);padding:8px 14px;background:none;border:none;cursor:pointer;transition:background .1s,color .1s;white-space:nowrap}
+#ccsl .sl-dditem:hover{background:rgba(72,128,147,.1);color:var(--accent)}
+#ccsl .sl-dditem.on{color:var(--accent);font-weight:700;background:rgba(72,128,147,.08)}
+#ccsl .sl-dditem{justify-content:space-between}
+#ccsl .sl-ddct{font-size:11px;font-weight:600;color:var(--text-3);flex-shrink:0;margin-left:8px}
+#ccsl .sl-cnt{display:none}
+
+/*  Date view: sermon grid  */
+#ccsl .sl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px;padding-bottom:60px}
+@media(max-width:860px){#ccsl .sl-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){#ccsl .sl-grid{grid-template-columns:1fr}}
+#ccsl .sl-card{background:transparent;border:none;cursor:pointer;transition:transform .2s,opacity .2s;overflow:hidden;display:flex;flex-direction:column}
+#ccsl .sl-card:hover{transform:translateY(-3px);opacity:.9}
+#ccsl .sl-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ccsl .sl-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#111}
+#ccsl .sl-tbg{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#1a1a1a}
+#ccsl .sl-timg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ccsl .sl-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;background:rgba(0,0,0,.28)}
+#ccsl .sl-card:hover .sl-play{opacity:1}
+#ccsl .sl-sbar{position:absolute;bottom:0;left:0;right:0;padding:22px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+#ccsl .sl-stxt{font-family:'Kameron',Georgia,serif;font-size:19px;font-weight:400;color:rgba(255,255,255,.96);text-shadow:0 1px 6px rgba(0,0,0,.8);line-height:1.3}
+#ccsl .sl-body{padding:10px 2px 14px;display:flex;flex-direction:column;gap:4px}
+#ccsl .sl-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;width:fit-content;line-height:1.7}
+#ccsl .sl-ot{background:var(--tag-ot-bg);color:var(--tag-ot-tx)}
+#ccsl .sl-nt{background:var(--tag-nt-bg);color:var(--tag-nt-tx)}
+#ccsl .sl-title{font-family:'Montserrat',Arial,sans-serif;font-size:14px;font-weight:700;color:var(--text);line-height:1.4;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+#ccsl .sl-msg{grid-column:1/-1;text-align:center;padding:72px 20px;color:var(--text-2)}
+#ccsl .sl-msg h3{font-family:'Kameron',Georgia,serif;font-size:22px;font-weight:400;margin-bottom:6px;color:var(--text)}
+#ccsl .sl-msg p{font-size:13px}
+#ccsl .sl-spin{width:30px;height:30px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:ccspin .7s linear infinite;margin:0 auto 14px}
+@keyframes ccspin{to{transform:rotate(360deg)}}
+
+/*  Book view: grid  */
+#ccsl .bl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;padding-bottom:60px;margin-top:24px}
+@media(max-width:620px){#ccsl .bl-grid{grid-template-columns:repeat(2,1fr)}}
+#ccsl .bl-card{cursor:pointer;display:flex;flex-direction:column;transition:transform .2s}
+#ccsl .bl-card:hover{transform:translateY(-4px)}
+#ccsl .bl-card.active .bl-thumb{outline:3px solid var(--accent);outline-offset:2px}
+#ccsl .bl-thumb{position:relative;aspect-ratio:1/1;overflow:hidden;background:#ddd}
+#ccsl .bl-tbg{position:absolute;inset:0;background-size:cover;background-position:center}
+#ccsl .bl-overlay{position:absolute;inset:0;transition:background .2s}
+#ccsl .bl-card:hover .bl-overlay{background:rgba(0,0,0,.08)}
+#ccsl .bl-card.active .bl-overlay{background:rgba(72,128,147,.12)}
+#ccsl .bl-info{padding:8px 2px 0;display:flex;flex-direction:column;gap:2px}
+#ccsl .bl-name{font-family:'Montserrat',Arial,sans-serif;font-size:14px;font-weight:400;color:var(--text);line-height:1.2;letter-spacing:.01em}
+#ccsl .bl-count{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);opacity:0;transition:opacity .2s}
+#ccsl .bl-card:hover .bl-count,#ccsl .bl-card.active .bl-count{opacity:1}
+#ccsl .bl-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;margin-top:2px;width:fit-content}
+#ccsl .bl-ot{background:var(--tag-ot-bg);color:var(--tag-ot-tx)}
+#ccsl .bl-nt{background:var(--tag-nt-bg);color:var(--tag-nt-tx)}
+
+/*  Book view: inline panel  */
+#ccsl .bl-panel{grid-column:1/-1;overflow:hidden;max-height:0;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
+#ccsl .bl-panel.open{max-height:2400px}
+#ccsl .bl-panel-inner{border-top:2px solid var(--accent);padding:24px 0 32px}
+#ccsl .bl-panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+#ccsl .bl-panel-title{font-family:'Kameron',Georgia,serif;font-size:22px;font-weight:700;color:var(--text)}
+#ccsl .bl-panel-close{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);background:none;border:none;cursor:pointer;padding:4px 0;transition:color .15s}
+#ccsl .bl-panel-close:hover{color:var(--accent)}
+#ccsl .bl-sermons{display:flex;flex-direction:column;gap:1px}
+#ccsl .bl-sermon{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s}
+#ccsl .bl-sermon:last-child{border-bottom:none}
+#ccsl .bl-sermon:hover{opacity:.7}
+#ccsl .bl-svid{position:relative;width:140px;flex-shrink:0;aspect-ratio:16/9;overflow:hidden;background:#111}
+#ccsl .bl-svid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ccsl .bl-splay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3)}
+#ccsl .bl-smeta{flex:1;min-width:0}
+#ccsl .bl-sscr{font-family:'Kameron',Georgia,serif;font-size:16px;font-weight:700;color:var(--accent);margin-bottom:3px}
+#ccsl .bl-stitle{font-size:14px;font-weight:600;color:var(--text);line-height:1.4;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+
+/*  Shared modal  */
+#ccsl-mo{position:fixed;inset:0;background:rgba(10,10,10,.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .22s}
+#ccsl-mo.open{opacity:1;pointer-events:auto}
+#ccsl-mo .mo-box{background:#fff;border:1px solid #dedad0;max-width:800px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.7);transform:translateY(10px);transition:transform .22s}
+#ccsl-mo.open .mo-box{transform:translateY(0)}
+#ccsl-mo .mo-vid{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+#ccsl-mo .mo-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:block}
+#ccsl-mo .mo-info{padding:16px 20px 20px;display:flex;gap:12px;align-items:flex-start}
+#ccsl-mo .mo-meta{flex:1}
+#ccsl-mo .mo-scr{font-family:'Kameron',Georgia,serif;font-size:20px;font-weight:700;color:#1c1c1c;margin-bottom:2px}
+#ccsl-mo .mo-ttl{font-size:12px;font-weight:600;letter-spacing:.04em;color:#488093;text-transform:uppercase;margin-bottom:6px}
+#ccsl-mo .mo-desc{font-size:12px;color:#6a6760;line-height:1.7}
+#ccsl-mo .mo-x{background:#f2f1e8;border:1px solid #dedad0;color:#6a6760;cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:color .15s,border-color .15s;border-radius:0;font-family:inherit}
+#ccsl-mo .mo-x:hover{color:#f0523d;border-color:#f0523d}
+@media(max-width:540px){#ccsl-mo .mo-info{flex-direction:column}}
+</style>
+
+<div id="ccsl">
+  <!-- View toggle -->
+  <div class="sl-vtog">
+    <button class="sl-vbtn on" data-view="date">Recent Messages</button>
+    <button class="sl-vbtn" data-view="book">Browse by Book</button>
+  </div>
+
+  <!-- Date view -->
+  <div id="ccslDateView">
+    <div class="sl-fb">
+      <div class="sl-fi">
+        <div class="sl-tabs">
+          <button class="sl-tab on" data-t="">All</button>
+          <button class="sl-tab" data-t="OT">Old Testament</button>
+          <button class="sl-tab" data-t="NT">New Testament</button>
+        </div>
+        <div class="sl-dd" id="ccslDdWrap">
+          <button class="sl-ddbtn" id="ccslDdBtn" type="button">
+            <span id="ccslDdLbl">All Books</span>
+            <svg class="sl-ddarr" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="sl-ddpanel" id="ccslDdPanel"></div>
+        </div>
+        <div class="sl-sw">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle cx="5.8" cy="5.8" r="4.5" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M9.5 9.5L13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <input class="sl-s" type="search" id="ccslSrch" placeholder="Search sermons or scripture...">
+        </div>
+        <span class="sl-cnt" id="ccslCnt"></span>
+      </div>
+    </div>
+    <div class="sl-grid" id="ccslGrid">
+      <div class="sl-msg"><div class="sl-spin"></div><h3>Loading messages...</h3></div>
+    </div>
+  </div>
+
+  <!-- Book view -->
+  <div id="ccslBookView" style="display:none">
+    <div class="bl-grid" id="ccblGrid">
+      <div class="sl-msg" style="grid-column:1/-1"><div class="sl-spin"></div><h3>Loading books...</h3></div>
+      <div class="bl-panel" id="ccblPanel">
+        <div class="bl-panel-inner">
+          <div class="bl-panel-hdr">
+            <span class="bl-panel-title" id="ccblPanelTitle"></span>
+            <button class="bl-panel-close" id="ccblPanelClose">Close &times;</button>
+          </div>
+          <div class="bl-sermons" id="ccblSermons"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared modal -->
+<div id="ccsl-mo">
+  <div class="mo-box">
+    <div class="mo-vid" id="ccslMv"></div>
+    <div class="mo-info">
+      <div class="mo-meta">
+        <div class="mo-scr" id="ccslMs"></div>
+        <div class="mo-ttl" id="ccslMt"></div>
+        <div class="mo-desc" id="ccslMd"></div>
+      </div>
+      <button class="mo-x" id="ccslMx" aria-label="Close">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+//  CONFIG 
+const TOKEN       = 'f7825c866a9455e15926994a5d9e3c49';
+const SHOWCASE_ID = '7211355';
+// 
+
+const BASE = 'https://images.squarespace-cdn.com/content/v1/5848ce12e3df28b7b5875a0f/';
+const IMGS = {
+  'Genesis':BASE+'b915b735-e48e-4fc8-9915-434256d19b0c/Genesis.png?format=750w',
+  'Exodus':BASE+'0802935d-5834-4eac-8954-74fe754bf535/Exodus.png?format=750w',
+  'Leviticus':BASE+'e71b750a-3303-45f1-9bd4-cd5eaf1e090a/Leviticus.png?format=750w',
+  'Numbers':BASE+'898f3f7c-16b1-436b-ad54-f75f18721576/Numbers.png?format=750w',
+  'Deuteronomy':BASE+'c5e19a1d-b168-49a9-b1d3-81d845ca12c5/Deuteronomy.png?format=750w',
+  'Joshua':BASE+'32d873c3-62ab-42f3-ad41-456c2a2e0f10/Joshua.png?format=750w',
+  'Judges':BASE+'8652dd95-af3d-44a3-80dd-ff196250b999/Judges.png?format=750w',
+  'Ruth':BASE+'ca057f21-37c8-492b-aa03-ca9784bd4f40/Ruth.png?format=750w',
+  '1 Samuel':BASE+'a80a89db-f791-4c68-906c-c651590c92a6/1+Samuel.png?format=750w',
+  '2 Samuel':BASE+'1738bad7-b309-4211-9d9c-fb5d11ee9325/2+Samuel.png?format=750w',
+  '1 Kings':BASE+'d8caa410-bc74-485f-aa73-1c47d82a2b50/1+Kings.png?format=750w',
+  '2 Kings':BASE+'ac4e4325-1327-4216-9dbf-e6819a20a647/2+Kings.png?format=750w',
+  '1 Chronicles':BASE+'484c1b34-d8df-41a5-a246-82951ec82a3f/1+Chronicles.png?format=750w',
+  'Ezra':BASE+'c5337bd3-d78c-4cef-a2fe-c9da91c7a22a/Ezra.png?format=750w',
+  'Nehemiah':BASE+'61d16d32-8a43-476e-a4a5-3dd52cb9f038/Nehemiah.png?format=750w',
+  'Esther':BASE+'135136f2-63a5-4f8c-9845-46b9b7c8ed40/Esther.png?format=750w',
+  'Job':BASE+'35321f80-7c51-4835-a861-b0700103c7af/Job.png?format=750w',
+  'Psalms':BASE+'003f7ad9-30df-445c-b4cd-fbca7a55b585/Psalms.png?format=750w',
+  'Proverbs':BASE+'3257912f-69be-4052-bebe-ebdf8887a467/proverbs.png?format=750w',
+  'Ecclesiastes':BASE+'ede034a6-f1bc-4fe5-95d6-7a7288dfc368/Ecclesiastes.png?format=750w',
+  'Song of Solomon':BASE+'50d05b6d-ca95-4dbf-a71d-858a17b99630/Song+of+songs.png?format=750w',
+  'Isaiah':BASE+'1b5c6634-135c-4fb1-ae4e-e9e16d885d3d/Isaiah.png?format=750w',
+  'Jeremiah':BASE+'02e84d7e-1bd2-4cb1-9797-8ed41e9087a6/Jeremiah.png?format=750w',
+  'Lamentations':BASE+'3a5fd973-e158-4f31-8781-74e5db9cb636/Lamentations.png?format=750w',
+  'Ezekiel':BASE+'72df08c5-193d-4529-b496-ac15a04f8c2b/Ezekiel.png?format=750w',
+  'Daniel':BASE+'37f17a54-f440-444a-8e63-7a9f5f97eea1/Daniel.png?format=750w',
+  'Hosea':BASE+'10bc763a-6818-4338-9af3-7fb4b333bb8c/HOSEA.png?format=750w',
+  'Joel':BASE+'01e5d9be-f396-4034-b627-f65e64212d9b/JOEL.png?format=750w',
+  'Amos':BASE+'b8f7720e-2a44-451e-8a15-cb1c75491f04/AMOS.png?format=750w',
+  'Obadiah':BASE+'f321c149-ca6a-42d5-a9df-224bf4c73a26/OBADIAH.png?format=750w',
+  'Jonah':BASE+'df22f478-d58c-4c6d-8962-0b8b358506ec/JONAH.png?format=750w',
+  'Micah':BASE+'b29a56dc-02ba-4ee1-b6d5-381d563c3618/MICAH.png?format=750w',
+  'Nahum':BASE+'67184cb8-0f1f-4853-9402-6c6d8ed30877/NAHUM.png?format=750w',
+  'Habakkuk':BASE+'330fef53-f20f-4855-a27b-3035b2c80c3a/HABAKKUK.png?format=750w',
+  'Zephaniah':BASE+'4b8e109a-25a4-470c-9714-350d72682e3e/ZEPHANIAH.png?format=750w',
+  'Haggai':BASE+'6489c500-308c-42b4-9bea-039dd15bc8c6/HAGGAI.png?format=750w',
+  'Zechariah':BASE+'001f03ad-c5aa-4aa8-a9d7-a3337df1e5ec/ZECHARIAH.png?format=750w',
+  'Malachi':BASE+'42fb723a-0c57-494b-9c8f-8ce8a5b04f88/MALACHI.png?format=750w',
+  'Matthew':BASE+'0052ced2-af53-4f74-a5a2-cde88872b2a7/MATTHEW.png?format=750w',
+  'Mark':BASE+'427ec6c7-cb4f-49b7-8e9d-7aacaa116c9f/MARK.png?format=750w',
+  'Luke':BASE+'276e566a-0a9c-440a-b045-db451077742b/LUKE.png?format=750w',
+  'John':BASE+'8b78811f-62c0-4c6e-aa10-cf358b9c571d/JOHN.png?format=750w',
+  'Acts':BASE+'5ec3eeec-7a4a-48a1-814d-7d31a3b70bba/ACTS.png?format=750w',
+  'Romans':BASE+'c01dd221-4ea7-4e37-a6f6-00039d995d09/ROMANS.png?format=750w',
+  '1 Corinthians':BASE+'b9efcbec-dede-426d-be3c-79b01243dcc3/1+CORINTHIANS.png?format=750w',
+  '2 Corinthians':BASE+'3360b563-5c3f-4179-a0ad-a350dc738e81/2+CORINTHIANS.png?format=750w',
+  'Galatians':BASE+'aa45c4a6-d39c-4db5-8935-74124ef5fec2/GALATIANS.png?format=750w',
+  'Ephesians':BASE+'9d743757-d158-4cd3-b001-ddcfb95e8385/EPHESIANS.png?format=750w',
+  'Philippians':BASE+'5468b4fd-e38d-46d1-8dd5-a3da09b9d30d/PHILIPPIANS.png?format=750w',
+  'Colossians':BASE+'2eeb3984-597c-4612-a3b3-4eb798c1bd59/COLOSSIANS.png?format=750w',
+  '1 Thessalonians':BASE+'39181260-82a6-47cc-b878-3eadfe8b06b9/1+THESSALONIANS.png?format=750w',
+  '2 Thessalonians':BASE+'e52960b3-991b-47ea-91a0-fd380bdcf917/2+THESSALONIANS.png?format=750w',
+  '1 Timothy':BASE+'37acc064-423c-49ee-8044-c452d06e3c8d/1+TIMOTHY.png?format=750w',
+  '2 Timothy':BASE+'eac454ce-9ded-4dbf-923d-e13d3759b7b0/2+TIMOTHY.png?format=750w',
+  'Titus':BASE+'95cd69ad-0b8a-494a-811b-131ec30bfdd2/TITUS.png?format=750w',
+  'Philemon':BASE+'e0e5f157-3a58-49ec-bc40-e5c4f7753d3e/PHILEMON.png?format=750w',
+  'Hebrews':BASE+'738d9e2e-9413-4190-8bf3-57a57de77168/HEBREWS.png?format=750w',
+  'James':BASE+'5fc1c104-067b-4c06-acc6-d2da73c4be53/JAMES.png?format=750w',
+  '1 Peter':BASE+'c975d492-0e6f-4757-bc77-1ca1d978170b/1+PETER.png?format=750w',
+  '2 Peter':BASE+'98107ffd-a57c-4aba-9dc3-363792c9fd09/2+PETER.png?format=750w',
+  '1 John':BASE+'5bd7e181-eaef-4f97-8370-186a844faf13/1+JOHN.png?format=750w',
+  '2 John':BASE+'abc17d72-6fe3-4fb7-8371-bbb29a1ce3b4/2+JOHN.png?format=750w',
+  '3 John':BASE+'7ab13236-d563-47a7-a43c-06bc47c229a2/3+JOHN.png?format=750w',
+  'Jude':BASE+'8d219f6f-d369-404b-b08a-636207b73074/JUDE.png?format=750w',
+  'Revelation':BASE+'70280250-e222-4535-8d31-230a23f68529/Revelation.png?format=750w',
+};
+const FALLBACK='linear-gradient(145deg,#1a1a2e,#2a2a4a,#404080)';
+const FIELDS='uri,name,description,pictures,duration,created_time,link,embed';
+
+const BOOKS=[
+  {n:'Genesis',a:['Gen','Ge','Gn'],t:'OT',o:1},{n:'Exodus',a:['Exod','Exo','Ex'],t:'OT',o:2},
+  {n:'Leviticus',a:['Lev','Le','Lv'],t:'OT',o:3},{n:'Numbers',a:['Num','Nu','Nm'],t:'OT',o:4},
+  {n:'Deuteronomy',a:['Deut','Dt','De'],t:'OT',o:5},{n:'Joshua',a:['Josh','Jos'],t:'OT',o:6},
+  {n:'Judges',a:['Judg','Jdg','Jg'],t:'OT',o:7},{n:'Ruth',a:['Rth','Ru'],t:'OT',o:8},
+  {n:'1 Samuel',a:['1 Sam','1Sam','1 Sa','1Sa'],t:'OT',o:9},{n:'2 Samuel',a:['2 Sam','2Sam','2 Sa','2Sa'],t:'OT',o:10},
+  {n:'1 Kings',a:['1 Kgs','1Kgs','1 Ki','1Ki'],t:'OT',o:11},{n:'2 Kings',a:['2 Kgs','2Kgs','2 Ki','2Ki'],t:'OT',o:12},
+  {n:'1 Chronicles',a:['1 Chr','1Chr','1 Ch','1Ch'],t:'OT',o:13},{n:'2 Chronicles',a:['2 Chr','2Chr','2 Ch','2Ch'],t:'OT',o:14},
+  {n:'Ezra',a:['Ezr'],t:'OT',o:15},{n:'Nehemiah',a:['Neh','Ne'],t:'OT',o:16},
+  {n:'Esther',a:['Esth','Es'],t:'OT',o:17},{n:'Job',a:['Jb'],t:'OT',o:18},
+  {n:'Psalms',a:['Ps','Pss','Psalm','Psa'],t:'OT',o:19},{n:'Proverbs',a:['Prov','Pr','Prv'],t:'OT',o:20},
+  {n:'Ecclesiastes',a:['Eccl','Ecc','Ec'],t:'OT',o:21},{n:'Song of Solomon',a:['Song','So','SOS','Song of Songs'],t:'OT',o:22},
+  {n:'Isaiah',a:['Isa','Is'],t:'OT',o:23},{n:'Jeremiah',a:['Jer','Je','Jr'],t:'OT',o:24},
+  {n:'Lamentations',a:['Lam','La'],t:'OT',o:25},{n:'Ezekiel',a:['Ezek','Eze','Ezk'],t:'OT',o:26},
+  {n:'Daniel',a:['Dan','Da','Dn'],t:'OT',o:27},{n:'Hosea',a:['Hos','Ho'],t:'OT',o:28},
+  {n:'Joel',a:['Jl'],t:'OT',o:29},{n:'Amos',a:['Am'],t:'OT',o:30},
+  {n:'Obadiah',a:['Obad','Ob'],t:'OT',o:31},{n:'Jonah',a:['Jon','Jnh'],t:'OT',o:32},
+  {n:'Micah',a:['Mic','Mc'],t:'OT',o:33},{n:'Nahum',a:['Nah','Na'],t:'OT',o:34},
+  {n:'Habakkuk',a:['Hab'],t:'OT',o:35},{n:'Zephaniah',a:['Zeph','Zep'],t:'OT',o:36},
+  {n:'Haggai',a:['Hag','Hg'],t:'OT',o:37},{n:'Zechariah',a:['Zech','Zec'],t:'OT',o:38},
+  {n:'Malachi',a:['Mal','Ml'],t:'OT',o:39},{n:'Matthew',a:['Matt','Mt','Mat'],t:'NT',o:40},
+  {n:'Mark',a:['Mrk','Mk','Mr'],t:'NT',o:41},{n:'Luke',a:['Lk','Luk'],t:'NT',o:42},
+  {n:'John',a:['Jn','Jhn'],t:'NT',o:43},{n:'Acts',a:['Ac'],t:'NT',o:44},
+  {n:'Romans',a:['Rom','Ro','Rm'],t:'NT',o:45},{n:'1 Corinthians',a:['1 Cor','1Cor','1 Co','1Co'],t:'NT',o:46},
+  {n:'2 Corinthians',a:['2 Cor','2Cor','2 Co','2Co'],t:'NT',o:47},{n:'Galatians',a:['Gal','Ga'],t:'NT',o:48},
+  {n:'Ephesians',a:['Eph','Ep'],t:'NT',o:49},{n:'Philippians',a:['Phil','Php'],t:'NT',o:50},
+  {n:'Colossians',a:['Col'],t:'NT',o:51},{n:'1 Thessalonians',a:['1 Thess','1Thess','1 Thes','1 Th'],t:'NT',o:52},
+  {n:'2 Thessalonians',a:['2 Thess','2Thess','2 Thes','2 Th'],t:'NT',o:53},{n:'1 Timothy',a:['1 Tim','1Tim','1 Ti'],t:'NT',o:54},
+  {n:'2 Timothy',a:['2 Tim','2Tim','2 Ti'],t:'NT',o:55},{n:'Titus',a:['Tit'],t:'NT',o:56},
+  {n:'Philemon',a:['Phlm','Phm'],t:'NT',o:57},{n:'Hebrews',a:['Heb','He'],t:'NT',o:58},
+  {n:'James',a:['Jas','Jm'],t:'NT',o:59},{n:'1 Peter',a:['1 Pet','1Pet','1 Pe'],t:'NT',o:60},
+  {n:'2 Peter',a:['2 Pet','2Pet','2 Pe'],t:'NT',o:61},{n:'1 John',a:['1 Jn','1Jn','1 Jo'],t:'NT',o:62},
+  {n:'2 John',a:['2 Jn','2Jn'],t:'NT',o:63},{n:'3 John',a:['3 Jn','3Jn'],t:'NT',o:64},
+  {n:'Jude',a:['Jud','Jd'],t:'NT',o:65},{n:'Revelation',a:['Rev','Re','Rv','Revelations'],t:'NT',o:66},
+];
+
+//  Shared utilities 
+function rx(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+
+function detectBook(title,desc){
+  const txt=(title||'')+' '+(desc||'');
+  for(const b of BOOKS){for(const t of[b.n,...b.a]){if(new RegExp('\\b'+rx(t)+'\\s+\\d+:\\d+','i').test(txt))return b;}}
+  for(const b of BOOKS){for(const t of[b.n,...b.a]){if(t.length<3)continue;if(new RegExp('\\b'+rx(t)+'\\b','i').test(txt))return b;}}
+  return null;
+}
+
+function extractScripture(title,desc){
+  const txt=(title||'')+' '+(desc||'');
+  for(const b of BOOKS){for(const t of[b.n,...b.a]){
+    const m=txt.match(new RegExp('('+rx(t)+'\\s+\\d+(?::\\d+(?:[\u2013\\-]\\d+)?(?:,\\s*\\d+(?::\\d+(?:[\u2013\\-]\\d+)?)?)*)?)', 'i'));
+    if(m)return m[1].replace(/\s+/g,' ').trim();
+  }}
+  return null;
+}
+
+function thumbUrl(v){
+  const pics=v.pictures&&v.pictures.sizes;
+  if(!pics||!pics.length)return null;
+  const s=[...pics].sort((a,b)=>a.width-b.width);
+  return(s.find(x=>x.width>=400)||s[s.length-1]).link||null;
+}
+
+function vimId(v){return(v.uri||'').replace('/videos/','');}
+
+function refKey(scr,book){
+  const after=(scr||'').replace(new RegExp(rx(book||'')+'\\s*','i'),'');
+  const m=after.match(/^(\d+)(?::(\d+))?/);
+  return m?parseInt(m[1])*1000+parseInt(m[2]||0):0;
+}
+
+//  Fetch & cache 
+const CACHE_KEY='ccsl_showcase_'+SHOWCASE_ID;
+const CACHE_TTL=30*60*1000;
+
+const GH_JSON='https://crosschurch-dfw.github.io/scripts/data/nfw-videos.json';
+
+async function fetchAll(){
+  try{const c=localStorage.getItem(CACHE_KEY);if(c){const p=JSON.parse(c);if(Date.now()-p.ts<CACHE_TTL)return p.data;}}catch(e){}
+  // Try GitHub Pages JSON first (fast CDN, updated weekly by GitHub Action)
+  try{
+    const r=await fetch(GH_JSON);
+    if(r.ok){const d=await r.json();if(d.videos&&d.videos.length){try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),data:d.videos}));}catch(e){}return d.videos;}}
+  }catch(e){}
+  // Fall back to Vimeo API
+  let all=[];
+  let url=`https://api.vimeo.com/me/albums/${SHOWCASE_ID}/videos?per_page=100&fields=${FIELDS}&sort=date&direction=desc`;
+  while(url){
+    const r=await fetch(url,{headers:{'Authorization':'bearer '+TOKEN}});
+    if(!r.ok)throw new Error('Vimeo API: '+r.status);
+    const d=await r.json();
+    if(d.data)all.push(...d.data);
+    url=d.paging&&d.paging.next?'https://api.vimeo.com'+d.paging.next:null;
+  }
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),data:all}));}catch(e){}
+  return all;
+}
+
+//  Data processing 
+function processDateView(videos){
+  return videos.map(v=>{
+    const bk=detectBook(v.name,v.description);
+    const scr=bk?extractScripture(v.name,v.description)||bk.n:'';
+    return{id:vimId(v),title:v.name,book:bk?bk.n:null,bm:bk||null,scripture:scr,
+      desc:(v.description||'').substring(0,200),date:v.created_time,
+      thumb:thumbUrl(v),embed:v.embed&&v.embed.html?v.embed.html:null};
+  });
+}
+
+function processBookView(videos){
+  const map={};
+  for(const v of videos){
+    const bk=detectBook(v.name,v.description);
+    if(!bk)continue;
+    if(!map[bk.n])map[bk.n]={book:bk,sermons:[]};
+    const scr=extractScripture(v.name,v.description)||bk.n;
+    map[bk.n].sermons.push({id:vimId(v),title:v.name,scripture:scr,thumb:thumbUrl(v),embed:v.embed?.html||''});
+  }
+  const grps=Object.values(map);
+  grps.forEach(g=>g.sermons.sort((a,b)=>refKey(a.scripture,g.book.n)-refKey(b.scripture,g.book.n)));
+  return grps.sort((a,b)=>a.book.o-b.book.o);
+}
+
+//  Shared modal 
+let curModal=null;
+function openModal(id,title,scripture,desc,embed){
+  curModal=id;
+  document.getElementById('ccslMs').textContent=scripture||'';
+  document.getElementById('ccslMt').textContent=title||'';
+  document.getElementById('ccslMd').textContent=desc||'';
+  const mv=document.getElementById('ccslMv');
+  if(embed){
+    mv.innerHTML=embed.replace('<iframe ','<iframe style="position:absolute;inset:0;width:100%;height:100%;" ');
+  } else {
+    mv.innerHTML=`<iframe src="https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0" allow="autoplay;fullscreen;picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:none"></iframe>`;
+  }
+  document.getElementById('ccsl-mo').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('ccsl-mo').classList.remove('open');
+  document.getElementById('ccslMv').innerHTML='';
+  document.body.style.overflow='';
+  curModal=null;
+}
+document.getElementById('ccslMx').addEventListener('click',closeModal);
+document.getElementById('ccsl-mo').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&curModal)closeModal();});
+
+//  Date view 
+let dateData=[],activeBook=null,activeTmnt='',search='';
+
+function booksIn(src){
+  const seen=new Set(),res=[];
+  src.forEach(s=>{if(s.book&&!seen.has(s.book)){seen.add(s.book);res.push(s.book);}});
+  return res.sort((a,b)=>(BOOKS.find(x=>x.n===a)?.o||99)-(BOOKS.find(x=>x.n===b)?.o||99));
+}
+
+function closeDropdown(){document.getElementById('ccslDdWrap').classList.remove('open');}
+
+function buildDropdown(){
+  const panel=document.getElementById('ccslDdPanel');
+  const src=activeTmnt?dateData.filter(s=>s.bm&&s.bm.t===activeTmnt):dateData;
+  const counts={};src.forEach(s=>{if(s.book)counts[s.book]=(counts[s.book]||0)+1;});
+  const books=booksIn(src);
+  const ot=books.filter(b=>BOOKS.find(x=>x.n===b)?.t==='OT');
+  const nt=books.filter(b=>BOOKS.find(x=>x.n===b)?.t==='NT');
+  const item=(b)=>`<button class="sl-dditem${activeBook===b?' on':''}" data-book="${b}"><span>${b}</span><span class="sl-ddct">${counts[b]||0}</span></button>`;
+  let html=`<button class="sl-dditem${!activeBook?' on':''}" data-book="">All Books</button>`;
+  if(!activeTmnt&&ot.length)html+=`<div class="sl-ddgrp">Old Testament</div>`;
+  ot.forEach(b=>{html+=item(b);});
+  if(!activeTmnt&&nt.length)html+=`<div class="sl-ddgrp">New Testament</div>`;
+  nt.forEach(b=>{html+=item(b);});
+  panel.innerHTML=html;
+  document.getElementById('ccslDdLbl').textContent=activeBook||'All Books';
+  document.getElementById('ccslDdBtn').classList.toggle('sel',!!activeBook);
+  panel.querySelectorAll('.sl-dditem').forEach(item=>{
+    item.addEventListener('click',()=>{activeBook=item.dataset.book||null;closeDropdown();renderSermons();});
+  });
+}
+
+function filteredSermons(){
+  const list=dateData.filter(s=>{
+    if(activeBook&&s.book!==activeBook)return false;
+    if(activeTmnt&&(!s.bm||s.bm.t!==activeTmnt))return false;
+    if(search){const q=search.toLowerCase();if(!s.title.toLowerCase().includes(q)&&!(s.scripture||'').toLowerCase().includes(q)&&!(s.book||'').toLowerCase().includes(q))return false;}
+    return true;
+  });
+  if(activeBook)list.sort((a,b)=>refKey(a.scripture,a.book)-refKey(b.scripture,b.book));
+  return list;
+}
+
+function renderSermons(){
+  buildDropdown();
+  const list=filteredSermons();
+  const grid=document.getElementById('ccslGrid');
+  if(!list.length){grid.innerHTML='<div class="sl-msg"><h3>No messages found</h3><p>Try a different filter or search term.</p></div>';return;}
+  grid.innerHTML=list.map(s=>{
+    const img=IMGS[s.book];
+    const bgStyle=img?`background-image:url('${img}')`:s.thumb?`background-image:url('${s.thumb}')`:`background:${FALLBACK}`;
+    const tagCls=s.bm?(s.bm.t==='OT'?'sl-ot':'sl-nt'):'';
+    const tagLbl=s.bm?(s.bm.t==='OT'?'Old Testament':'New Testament'):'';
+    const thumbEl=s.thumb?`<img class="sl-timg" src="${s.thumb}" alt="" loading="lazy">`:'';
+    return`<div class="sl-card" tabindex="0" data-id="${s.id}">
+      <div class="sl-thumb">
+        <div class="sl-tbg" style="${bgStyle};background-size:cover;background-position:center"></div>
+        ${thumbEl}
+        <div class="sl-play"><svg width="44" height="44" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="21" fill="rgba(255,255,255,.15)" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><path d="M18 14.5L32 22L18 29.5Z" fill="white" opacity=".9"/></svg></div>
+        <div class="sl-sbar"><div class="sl-stxt">${s.scripture}</div></div>
+      </div>
+      <div class="sl-body">
+        ${tagLbl?`<span class="sl-tag ${tagCls}">${tagLbl}</span>`:''}
+        <div class="sl-title">${s.title}</div>
+      </div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.sl-card').forEach(c=>{
+    const s=dateData.find(x=>x.id===c.dataset.id);
+    const go=()=>s&&openModal(s.id,s.title,s.scripture,s.desc,s.embed);
+    c.addEventListener('click',go);
+    c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  });
+}
+
+document.querySelectorAll('#ccsl .sl-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#ccsl .sl-tab').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');activeTmnt=btn.dataset.t;
+    if(activeBook){const bm=BOOKS.find(x=>x.n===activeBook);if(activeTmnt&&bm?.t!==activeTmnt)activeBook=null;}
+    renderSermons();
+  });
+});
+document.getElementById('ccslDdBtn').addEventListener('click',e=>{e.stopPropagation();const wrap=document.getElementById('ccslDdWrap');const opening=!wrap.classList.contains('open');if(opening)buildDropdown();wrap.classList.toggle('open',opening);});
+document.addEventListener('click',e=>{if(!document.getElementById('ccslDdWrap').contains(e.target))closeDropdown();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDropdown();});
+let st;
+document.getElementById('ccslSrch').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>{search=e.target.value.trim();renderSermons();},200);});
+
+//  Book view 
+let bookGroups=[],activeBookCard=null;
+
+function renderBooks(){
+  const grid=document.getElementById('ccblGrid');
+  const panel=document.getElementById('ccblPanel');
+  if(!bookGroups.length){
+    grid.innerHTML='<div class="sl-msg" style="grid-column:1/-1"><h3>No books found</h3></div>';
+    grid.appendChild(panel);
+    return;
+  }
+  grid.innerHTML=bookGroups.map(g=>{
+    const img=IMGS[g.book.n];
+    const bgStyle=img?`background-image:url('${img}');background-size:cover;background-position:center`:`background:${FALLBACK}`;
+    const tagCls=g.book.t==='OT'?'bl-ot':'bl-nt';
+    const tagLbl=g.book.t==='OT'?'Old Testament':'New Testament';
+    const count=g.sermons.length;
+    return`<div class="bl-card" data-book="${g.book.n}" tabindex="0" role="button" aria-expanded="false">
+      <div class="bl-thumb"><div class="bl-tbg" style="${bgStyle}"></div><div class="bl-overlay"></div></div>
+      <div class="bl-info">
+        <div class="bl-name">${g.book.n}</div>
+        <div class="bl-count">${count} ${count===1?'message':'messages'}</div>
+        <span class="bl-tag ${tagCls}">${tagLbl}</span>
+      </div>
+    </div>`;
+  }).join('');
+  grid.appendChild(panel);
+  grid.querySelectorAll('.bl-card').forEach(card=>{
+    const go=()=>selectBookCard(card.dataset.book,card);
+    card.addEventListener('click',go);
+    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  });
+}
+
+function selectBookCard(bookName,cardEl){
+  const panel=document.getElementById('ccblPanel');
+  if(activeBookCard===bookName){
+    activeBookCard=null;
+    document.querySelectorAll('#ccblGrid .bl-card').forEach(c=>{c.classList.remove('active');c.setAttribute('aria-expanded','false');});
+    panel.classList.remove('open');
+    return;
+  }
+  activeBookCard=bookName;
+  document.querySelectorAll('#ccblGrid .bl-card').forEach(c=>{
+    c.classList.toggle('active',c.dataset.book===bookName);
+    c.setAttribute('aria-expanded',c.dataset.book===bookName?'true':'false');
+  });
+  const group=bookGroups.find(g=>g.book.n===bookName);
+  if(!group)return;
+  document.getElementById('ccblPanelTitle').textContent=bookName;
+  const list=document.getElementById('ccblSermons');
+  list.innerHTML=group.sermons.map(s=>`
+    <div class="bl-sermon" data-id="${s.id}" tabindex="0" role="button">
+      <div class="bl-svid">
+        ${s.thumb?`<img src="${s.thumb}" alt="" loading="lazy">`:''}
+        <div class="bl-splay"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="rgba(255,255,255,.9)"/><polygon points="11,9 21,14 11,19" fill="#488093"/></svg></div>
+      </div>
+      <div class="bl-smeta">
+        <div class="bl-sscr">${s.scripture}</div>
+        <div class="bl-stitle">${s.title}</div>
+      </div>
+    </div>`).join('');
+  list.querySelectorAll('.bl-sermon').forEach(row=>{
+    const s=group.sermons.find(x=>x.id===row.dataset.id);
+    const go=()=>s&&openModal(s.id,s.title,s.scripture,'',s.embed);
+    row.addEventListener('click',go);
+    row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  });
+  panel.classList.remove('open');
+  const allCards=[...document.querySelectorAll('#ccblGrid .bl-card')];
+  const clickedTop=cardEl.getBoundingClientRect().top;
+  const rowCards=allCards.filter(c=>Math.abs(c.getBoundingClientRect().top-clickedTop)<10);
+  const lastInRow=rowCards[rowCards.length-1];
+  lastInRow.after(panel);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    panel.classList.add('open');
+    setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+  }));
+}
+
+document.getElementById('ccblPanelClose').addEventListener('click',()=>{
+  activeBookCard=null;
+  document.querySelectorAll('#ccblGrid .bl-card').forEach(c=>{c.classList.remove('active');c.setAttribute('aria-expanded','false');});
+  document.getElementById('ccblPanel').classList.remove('open');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeBookCard&&!curModal){
+  activeBookCard=null;
+  document.querySelectorAll('#ccblGrid .bl-card').forEach(c=>{c.classList.remove('active');c.setAttribute('aria-expanded','false');});
+  document.getElementById('ccblPanel').classList.remove('open');
+}});
+
+//  View toggle 
+let currentView='date';
+document.querySelectorAll('#ccsl .sl-vbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const v=btn.dataset.view;
+    if(v===currentView)return;
+    currentView=v;
+    document.querySelectorAll('#ccsl .sl-vbtn').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+    document.getElementById('ccslDateView').style.display=v==='date'?'':'none';
+    document.getElementById('ccslBookView').style.display=v==='book'?'':'none';
+  });
+});
+
+//  Init 
+(async()=>{
+  try{
+    const videos=await fetchAll();
+    dateData=processDateView(videos);
+    bookGroups=processBookView(videos);
+    renderSermons();
+    renderBooks();
+  } catch(e){
+    document.getElementById('ccslGrid').innerHTML=`<div class="sl-msg"><h3>Could not load messages</h3><p>${e.message}</p></div>`;
+    document.getElementById('ccblGrid').innerHTML=`<div class="sl-msg" style="grid-column:1/-1"><h3>Could not load messages</h3><p>${e.message}</p></div>`;
+  }
+})();
+
+})();
+</script>

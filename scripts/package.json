@@ -1,0 +1,8 @@
+{
+  "name": "nrh-podcast-rss",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-rss.js"
+  }
+}
