@@ -22,11 +22,28 @@
 }
 #ccsl *,#ccsl *::before,#ccsl *::after{box-sizing:border-box;margin:0;padding:0}
 
+/*  Quick links row  */
+#ccsl .sl-qlrow{display:flex;justify-content:center;gap:10px;padding:18px 0 4px;flex-wrap:wrap}
+#ccsl .sl-ql{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;padding:8px 20px;border:2px solid var(--accent);border-radius:24px;color:var(--accent);background:transparent;cursor:pointer;text-decoration:none;transition:background .15s,color .15s;white-space:nowrap}
+#ccsl .sl-ql:hover{background:var(--accent);color:#fff}
+#ccsl .sl-ql svg{flex-shrink:0}
+
 /*  View toggle  */
-#ccsl .sl-vtog{display:flex;justify-content:center;gap:6px;padding:16px 0 8px}
+#ccsl .sl-vtog{display:flex;justify-content:center;gap:6px;padding:12px 0 8px;flex-wrap:wrap}
 #ccsl .sl-vbtn{font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.04em;padding:9px 24px;border:none;background:transparent;color:var(--text-2);cursor:pointer;border-radius:24px;transition:background .15s,color .15s;white-space:nowrap}
 #ccsl .sl-vbtn.on{background:var(--accent);color:#fff}
 #ccsl .sl-vbtn:hover:not(.on){background:rgba(72,128,147,.1);color:var(--accent)}
+
+/*  RightNow Media view  */
+#ccsl .sl-rnm{padding:40px 20px 60px;max-width:600px;margin:0 auto;text-align:center}
+#ccsl .sl-rnm-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+#ccsl .sl-rnm-title{font-family:'Kameron',Georgia,serif;font-size:28px;font-weight:400;color:var(--text);margin-bottom:18px;line-height:1.3}
+#ccsl .sl-rnm-desc{font-size:14px;color:var(--text-2);line-height:1.75;margin-bottom:28px}
+#ccsl .sl-rnm-cta{display:inline-block;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.04em;padding:13px 32px;border-radius:28px;text-decoration:none;border:none;cursor:pointer;transition:opacity .15s;margin-bottom:24px}
+#ccsl .sl-rnm-cta:hover{opacity:.88}
+#ccsl .sl-rnm-divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+#ccsl .sl-rnm-text{font-size:13px;color:var(--text-3);margin-bottom:6px}
+#ccsl .sl-rnm-code{display:inline-block;font-size:14px;font-weight:700;color:var(--text);background:#f2f1e8;border:1.5px solid var(--border);border-radius:8px;padding:8px 20px;letter-spacing:.06em}
 
 /*  Date view: filter bar  */
 #ccsl .sl-fb{position:sticky;top:0;z-index:50;background:#f2f1e8;border-bottom:1px solid var(--border)}
@@ -135,10 +152,23 @@
 </style>
 
 <div id="ccsl">
+  <!-- Quick links -->
+  <div class="sl-qlrow">
+    <a class="sl-ql" href="https://www.ccdfw.org/livestream" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm0 18a8 8 0 110-16 8 8 0 010 16z" opacity=".3"/><path d="M6.3 6.3A8 8 0 0118 17.7M17.7 6.3A8 8 0 016 17.7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+      Watch Live
+    </a>
+    <a class="sl-ql" href="https://vimeo.com/showcase/7211326/" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      Watch Past Services
+    </a>
+  </div>
+
   <!-- View toggle -->
   <div class="sl-vtog">
     <button class="sl-vbtn on" data-view="date">Recent Messages</button>
     <button class="sl-vbtn" data-view="book">Browse by Book</button>
+    <button class="sl-vbtn" data-view="rnm">RightNow Media</button>
   </div>
 
   <!-- Date view -->
@@ -185,6 +215,19 @@
           <div class="bl-sermons" id="ccblSermons"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- RightNow Media view -->
+  <div id="ccslRnmView" style="display:none">
+    <div class="sl-rnm">
+      <div class="sl-rnm-eyebrow">Free Resource</div>
+      <div class="sl-rnm-title">The Netflix of Christianity</div>
+      <div class="sl-rnm-desc">Cross Church NFW and Cross Church NRH have partnered with RightNow Media, an online library with thousands of hours of free Christian content. For every age and life stage, RightNow Media provides biblical based content for discipleship, marriage, finance, parenting, a complete section for kids, and loads more. This resource is our gift to you. If you have not received an email invitation, register for one by clicking the button below.</div>
+      <a class="sl-rnm-cta" href="https://app.rightnowmedia.org/join/ccdfw" target="_blank" rel="noopener">Get Free Access</a>
+      <hr class="sl-rnm-divider">
+      <div class="sl-rnm-text">Or text to join instantly</div>
+      <div class="sl-rnm-code">CROSSCHURCHDFW &nbsp;to&nbsp; 49775</div>
     </div>
   </div>
 </div>
@@ -626,6 +669,7 @@ document.querySelectorAll('#ccsl .sl-vbtn').forEach(btn=>{
     document.querySelectorAll('#ccsl .sl-vbtn').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
     document.getElementById('ccslDateView').style.display=v==='date'?'':'none';
     document.getElementById('ccslBookView').style.display=v==='book'?'':'none';
+    document.getElementById('ccslRnmView').style.display=v==='rnm'?'':'none';
   });
 });
 
