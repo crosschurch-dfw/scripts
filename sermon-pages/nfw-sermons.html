@@ -255,10 +255,9 @@
 (function(){
 'use strict';
 
-//  CONFIG 
-const TOKEN       = 'f7825c866a9455e15926994a5d9e3c49';
+//  CONFIG
 const SHOWCASE_ID = '7211355';
-// 
+//
 
 const BASE = 'https://images.squarespace-cdn.com/content/v1/5848ce12e3df28b7b5875a0f/';
 const IMGS = {
@@ -401,7 +400,7 @@ function refKey(scr,book){
   return m?parseInt(m[1])*1000+parseInt(m[2]||0):0;
 }
 
-//  Fetch & cache 
+//  Fetch & cache
 const CACHE_KEY='ccsl_showcase_'+SHOWCASE_ID;
 const CACHE_TTL=30*60*1000;
 
@@ -409,22 +408,11 @@ const GH_JSON='https://crosschurch-dfw.github.io/scripts/data/nfw-videos.json';
 
 async function fetchAll(){
   try{const c=localStorage.getItem(CACHE_KEY);if(c){const p=JSON.parse(c);if(Date.now()-p.ts<CACHE_TTL)return p.data;}}catch(e){}
-  // Try GitHub Pages JSON first (fast CDN, updated weekly by GitHub Action)
-  try{
-    const r=await fetch(GH_JSON);
-    if(r.ok){const d=await r.json();if(d.videos&&d.videos.length){try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),data:d.videos}));}catch(e){}return d.videos;}}
-  }catch(e){}
-  // Fall back to Vimeo API
-  let all=[];
-  let url=`https://api.vimeo.com/me/albums/${SHOWCASE_ID}/videos?per_page=100&fields=${FIELDS}&sort=date&direction=desc`;
-  while(url){
-    const r=await fetch(url,{headers:{'Authorization':'bearer '+TOKEN}});
-    if(!r.ok)throw new Error('Vimeo API: '+r.status);
-    const d=await r.json();
-    if(d.data)all.push(...d.data);
-    url=d.paging&&d.paging.next?'https://api.vimeo.com'+d.paging.next:null;
-  }
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),data:all}));}catch(e){}
+  const r=await fetch(GH_JSON);
+  if(!r.ok)throw new Error('Could not load messages ('+r.status+')');
+  const d=await r.json();
+  if(!d.videos||!d.videos.length)throw new Error('No messages found');
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),data:d.videos}));}catch(e){}
   return all;
 }
 
