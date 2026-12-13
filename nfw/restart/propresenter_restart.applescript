@@ -1,4 +1,5 @@
 -- NFW ProPresenter Computer - Scheduled Restart
+use scripting additions
 
 on doRestart(lockFile)
     do shell script "rm -f " & quoted form of lockFile
@@ -15,9 +16,11 @@ end doRestart
 on run
     set lockFile to (POSIX path of (path to home folder)) & "Documents/Scripts/.nfw_propresenter_restart.lock"
 
-    -- Install/refresh restart_dialog.app into Application Support so macOS allows open -n
+    -- Install/refresh restart_dialog.app into Application Support; strip quarantine so
+    -- Gatekeeper skips the OCSP check and the binary launches immediately
     set helperDir to (POSIX path of (path to application support folder from user domain)) & "CCDFW/"
     set dialogApp to helperDir & "restart_dialog.app"
+    set dialogBin to dialogApp & "/Contents/MacOS/restart_dialog"
     set bundledHelper to (POSIX path of (path to me)) & "Contents/Resources/restart_dialog.app"
     do shell script "mkdir -p " & quoted form of helperDir & " && rsync -a --delete " & quoted form of bundledHelper & "/ " & quoted form of dialogApp & " && xattr -r -d com.apple.quarantine " & quoted form of dialogApp & " 2>/dev/null; true"
 
@@ -42,9 +45,9 @@ on run
         set resultFile to do shell script "mktemp /tmp/cc_restart_result.XXXXXX"
         do shell script "rm -f " & quoted form of resultFile
 
-        -- Launch dialog as a proper app bundle — macOS gives it immediate window server access
-        -- open -n forces a new instance even if one is already open
-        do shell script "open -n " & quoted form of dialogApp & " --args " & quoted form of "ProPresenter" & " " & quoted form of "CROSS CHURCH  -  NORTH FORT WORTH" & " " & quoted form of prevDelay & " " & quoted form of resultFile
+        -- Launch dialog binary directly (quarantine stripped = no Gatekeeper delay)
+        -- Binary is inside the .app bundle so Bundle.main resolves for logo loading
+        do shell script quoted form of dialogBin & " " & quoted form of "ProPresenter" & " " & quoted form of "CROSS CHURCH  -  NORTH FORT WORTH" & " " & quoted form of prevDelay & " " & quoted form of resultFile & " > /dev/null 2>&1 &"
 
         -- Poll for result; delay 1 yields to event loop so this app stays responsive
         set choiceStr to ""
@@ -52,13 +55,14 @@ on run
             delay 1
             try
                 set testResult to do shell script "[ -f " & quoted form of resultFile & " ] && cat " & quoted form of resultFile & " || echo ''"
-                if testResult is "0" or testResult is "1" or testResult is "2" then
+                if testResult is "0" or testResult is "1" or testResult is "2" or testResult is "3" then
                     set choiceStr to testResult
                     exit repeat
                 end if
             end try
         end repeat
         do shell script "rm -f " & quoted form of resultFile
+        do shell script "pkill -f restart_dialog 2>/dev/null; true"
 
         -- Kill background notifications
         do shell script "kill " & notifPID & " 2>/dev/null; true"
@@ -71,6 +75,9 @@ on run
             set prevDelay to "1 hr"
             display notification "Restart delayed 1 hour. Dialog will return automatically." with title "Restart Delayed"
             delay 3600
+        else if choiceStr is "3" then
+            display notification "Scheduled restart cancelled." with title "Restart Cancelled"
+            exit repeat
         else
             doRestart(lockFile)
             exit repeat
