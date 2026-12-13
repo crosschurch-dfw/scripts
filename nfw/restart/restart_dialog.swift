@@ -14,6 +14,7 @@ let WARN  = NSColor(srgbRed: 224/255, green: 237/255, blue: 241/255, alpha: 1)
 let WTEXT = NSColor(srgbRed:  47/255, green: 104/255, blue: 120/255, alpha: 1)
 let RED   = NSColor(srgbRed: 192/255, green:  57/255, blue:  43/255, alpha: 1)
 let ORG   = NSColor(srgbRed: 196/255, green: 124/255, blue:   0/255, alpha: 1)
+let CAMPUSCLR = NSColor(srgbRed: 138/255, green: 158/255, blue: 168/255, alpha: 1)
 
 class ColorBox: NSView {
     var color: NSColor { didSet { layer?.backgroundColor = color.cgColor } }
@@ -31,11 +32,13 @@ func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular, colo
 }
 
 func btn(_ title: String, bg: NSColor, fg: NSColor) -> NSButton {
-    let b = NSButton(title: "  \(title)  ", target: nil, action: nil)
+    let b = NSButton(title: title, target: nil, action: nil)
     b.wantsLayer = true; b.isBordered = false; b.bezelStyle = .rounded
     b.font = NSFont.systemFont(ofSize: 12, weight: .bold)
-    b.layer?.backgroundColor = bg.cgColor; b.layer?.cornerRadius = 16
+    b.layer?.backgroundColor = bg.cgColor; b.layer?.cornerRadius = 6
     b.contentTintColor = fg
+    b.translatesAutoresizingMaskIntoConstraints = false
+    b.heightAnchor.constraint(equalToConstant: 30).isActive = true
     return b
 }
 
@@ -49,7 +52,7 @@ class DialogController: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
 
         let hasBanner = !prevDelay.isEmpty
-        let h: CGFloat = hasBanner ? 320 : 295
+        let h: CGFloat = hasBanner ? 358 : 332
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: h),
                           styleMask: [.titled], backing: .buffered, defer: false)
         window.title = "Scheduled Restart"
@@ -83,12 +86,35 @@ class DialogController: NSObject, NSApplicationDelegate {
             stack.append(bar)
         }
 
+        // Logo image
+        let binaryDir = (CommandLine.arguments[0] as NSString).deletingLastPathComponent
+        let logoPath = binaryDir + "/cc_logo.png"
+        var logoBottom: NSView = stack.last!
+        var logoPad: CGFloat = 14
+
+        if let logoImage = NSImage(contentsOfFile: logoPath) {
+            let lv = NSImageView(image: logoImage)
+            lv.imageScaling = .scaleProportionallyUpOrDown
+            lv.translatesAutoresizingMaskIntoConstraints = false
+            cv.addSubview(lv)
+            // Aspect ratio: logo is ~3.42:1, displayed at 28px height → ~96px wide
+            let logoAspect = logoImage.size.width / logoImage.size.height
+            NSLayoutConstraint.activate([
+                lv.topAnchor.constraint(equalTo: stack.last!.bottomAnchor, constant: 16),
+                lv.leadingAnchor.constraint(equalTo: cv.leadingAnchor, constant: 24),
+                lv.heightAnchor.constraint(equalToConstant: 28),
+                lv.widthAnchor.constraint(equalToConstant: 28 * logoAspect)
+            ])
+            logoBottom = lv
+            logoPad = 4
+        }
+
         // Campus label
-        let campusLbl = label(campus.uppercased(), size: 9, weight: .bold, color: TEAL)
+        let campusLbl = label(campus.uppercased(), size: 9, weight: .bold, color: CAMPUSCLR)
         campusLbl.alignment = .left
         campusLbl.translatesAutoresizingMaskIntoConstraints = false
         cv.addSubview(campusLbl)
-        NSLayoutConstraint.activate([campusLbl.topAnchor.constraint(equalTo: stack.last!.bottomAnchor, constant: 14),
+        NSLayoutConstraint.activate([campusLbl.topAnchor.constraint(equalTo: logoBottom.bottomAnchor, constant: logoPad),
                                       campusLbl.leadingAnchor.constraint(equalTo: cv.leadingAnchor, constant: 24)])
 
         // Divider
