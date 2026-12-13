@@ -1,5 +1,4 @@
 -- NFW ProPresenter Computer - Scheduled Restart
-property campusTitle : "CROSS CHURCH - NORTH FORT WORTH"
 
 on doRestart(lockFile)
     do shell script "rm -f " & quoted form of lockFile
@@ -15,7 +14,8 @@ end doRestart
 
 on run
     set lockFile to (POSIX path of (path to home folder)) & "Documents/Scripts/.nfw_propresenter_restart.lock"
-    set dialogBin to (POSIX path of (path to me)) & "Contents/Resources/restart_dialog"
+    -- Launch the restart_dialog.app bundle (nested inside this app's Resources)
+    set dialogApp to (POSIX path of (path to me)) & "Contents/Resources/restart_dialog.app"
 
     -- Prevent multiple instances
     try
@@ -34,8 +34,27 @@ on run
         set notifCmd to "( sleep 60 && osascript -e 'display notification \"1 minute until restart - save your ProPresenter show now\" with title \"Restart Warning\" sound name \"Basso\"'; sleep 30 && osascript -e 'display notification \"30 seconds until restart\" with title \"Restart Warning\" sound name \"Basso\"'; sleep 20 && osascript -e 'display notification \"10 seconds until restart\" with title \"Restart Warning\" sound name \"Basso\"' ) & echo $!"
         set notifPID to do shell script notifCmd
 
-        -- Show custom dialog, capture choice (0=restart, 1=delay10, 2=delay1hr)
-        set choiceStr to do shell script quoted form of dialogBin & " " & quoted form of "ProPresenter" & " " & quoted form of "CROSS CHURCH  •  NORTH FORT WORTH" & " " & quoted form of prevDelay
+        -- Unique result file for this invocation
+        set resultFile to do shell script "mktemp /tmp/cc_restart_result.XXXXXX"
+        do shell script "rm -f " & quoted form of resultFile
+
+        -- Launch dialog as a proper app bundle — macOS gives it immediate window server access
+        -- open -n forces a new instance even if one is already open
+        do shell script "open -n -a " & quoted form of dialogApp & " --args " & quoted form of "ProPresenter" & " " & quoted form of "CROSS CHURCH  -  NORTH FORT WORTH" & " " & quoted form of prevDelay & " " & quoted form of resultFile
+
+        -- Poll for result; delay 1 yields to event loop so this app stays responsive
+        set choiceStr to ""
+        repeat 150 times
+            delay 1
+            try
+                set testResult to do shell script "[ -f " & quoted form of resultFile & " ] && cat " & quoted form of resultFile & " || echo ''"
+                if testResult is "0" or testResult is "1" or testResult is "2" then
+                    set choiceStr to testResult
+                    exit repeat
+                end if
+            end try
+        end repeat
+        do shell script "rm -f " & quoted form of resultFile
 
         -- Kill background notifications
         do shell script "kill " & notifPID & " 2>/dev/null; true"

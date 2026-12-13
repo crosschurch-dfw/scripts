@@ -1,9 +1,10 @@
 import Cocoa
 
 let args = CommandLine.arguments
-let appName  = args.count > 1 ? args[1] : "the app"
-let campus   = args.count > 2 ? args[2] : ""
+let appName   = args.count > 1 ? args[1] : "the app"
+let campus    = args.count > 2 ? args[2] : ""
 let prevDelay = args.count > 3 ? args[3] : ""
+let resultFile = args.count > 4 ? args[4] : ""
 
 let BG    = NSColor(srgbRed: 242/255, green: 241/255, blue: 232/255, alpha: 1)
 let TEAL  = NSColor(srgbRed:  72/255, green: 128/255, blue: 147/255, alpha: 1)
@@ -86,24 +87,21 @@ class DialogController: NSObject, NSApplicationDelegate {
             stack.append(bar)
         }
 
-        // Logo image
-        let binaryDir = (CommandLine.arguments[0] as NSString).deletingLastPathComponent
-        let logoPath = binaryDir + "/cc_logo.png"
+        // Logo — bundled at Contents/Resources/cc_logo.png
         var logoBottom: NSView = stack.last!
         var logoPad: CGFloat = 14
-
-        if let logoImage = NSImage(contentsOfFile: logoPath) {
+        if let logoPath = Bundle.main.path(forResource: "cc_logo", ofType: "png"),
+           let logoImage = NSImage(contentsOfFile: logoPath) {
             let lv = NSImageView(image: logoImage)
             lv.imageScaling = .scaleProportionallyUpOrDown
             lv.translatesAutoresizingMaskIntoConstraints = false
             cv.addSubview(lv)
-            // Aspect ratio: logo is ~3.42:1, displayed at 28px height → ~96px wide
-            let logoAspect = logoImage.size.width / logoImage.size.height
+            let aspect = logoImage.size.width / max(logoImage.size.height, 1)
             NSLayoutConstraint.activate([
                 lv.topAnchor.constraint(equalTo: stack.last!.bottomAnchor, constant: 16),
                 lv.leadingAnchor.constraint(equalTo: cv.leadingAnchor, constant: 24),
                 lv.heightAnchor.constraint(equalToConstant: 28),
-                lv.widthAnchor.constraint(equalToConstant: 28 * logoAspect)
+                lv.widthAnchor.constraint(equalToConstant: 28 * aspect)
             ])
             logoBottom = lv
             logoPad = 4
@@ -141,7 +139,7 @@ class DialogController: NSObject, NSApplicationDelegate {
         NSLayoutConstraint.activate([body.topAnchor.constraint(equalTo: titleLbl.bottomAnchor, constant: 8),
                                       body.centerXAnchor.constraint(equalTo: cv.centerXAnchor)])
 
-        // TIME REMAINING
+        // TIME REMAINING label
         let timeLbl = label("TIME REMAINING", size: 8, weight: .bold,
                             color: NSColor(srgbRed: 170/255, green: 168/255, blue: 158/255, alpha: 1))
         timeLbl.translatesAutoresizingMaskIntoConstraints = false
@@ -149,7 +147,7 @@ class DialogController: NSObject, NSApplicationDelegate {
         NSLayoutConstraint.activate([timeLbl.topAnchor.constraint(equalTo: body.bottomAnchor, constant: 12),
                                       timeLbl.centerXAnchor.constraint(equalTo: cv.centerXAnchor)])
 
-        // Countdown
+        // Countdown number
         countdown = label("2:00", size: 48, weight: .bold, color: TEXT)
         countdown.translatesAutoresizingMaskIntoConstraints = false
         cv.addSubview(countdown)
@@ -187,7 +185,10 @@ class DialogController: NSObject, NSApplicationDelegate {
 
     func finish(_ code: Int32) {
         timer?.invalidate()
-        print(code)
+        // Write result to file (read by polling AppleScript) instead of stdout
+        if !resultFile.isEmpty {
+            try? "\(code)".write(toFile: resultFile, atomically: true, encoding: .utf8)
+        }
         NSApp.terminate(nil)
     }
 
