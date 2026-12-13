@@ -133,7 +133,8 @@ root.mainloop()
 sys.exit(pick[0] if pick[0] is not None else 0)
 PYEOF
 
-    python3 "$TMPPY" "$APP_NAME" "$CAMPUS" "$PREV_DELAY" 2>/dev/null
+    PYTHON=$(command -v python3 || echo /usr/bin/python3)
+    "$PYTHON" "$TMPPY" "$APP_NAME" "$CAMPUS" "$PREV_DELAY"
     local EXIT_CODE=$?
     rm -f "$TMPPY"
     echo $EXIT_CODE
