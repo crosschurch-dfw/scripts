@@ -1,10 +1,12 @@
 #!/bin/bash
 # NFW ProPresenter Computer - Scheduled restart with countdown dialog
-# Shows a native macOS popup with Delay 10 min / Delay 1 hr / Restart Now.
-# After a delay, the dialog re-appears with the same options + a "previously delayed" note.
 
 APP_NAME="ProPresenter"
 CAMPUS="North Fort Worth"
+RESULT_FILE=$(mktemp /tmp/restart_result_XXXXXX)
+
+# Close Terminal window immediately — dialog runs in background
+(sleep 0.4 && osascript -e 'tell application "Terminal" to close front window') &
 
 # ── Restart action ─────────────────────────────────────────────────────────────
 do_restart() {
@@ -16,7 +18,7 @@ do_restart() {
     osascript -e 'tell application "System Events" to restart'
 }
 
-# ── Countdown notifications (background, killed after dialog responds) ─────────
+# ── Countdown notifications ────────────────────────────────────────────────────
 start_notifications() {
     (
         sleep 60
@@ -29,12 +31,9 @@ start_notifications() {
     echo $!
 }
 
-# ── Show dialog via osascript ──────────────────────────────────────────────────
-# Returns: 1 = Delay 10 min, 2 = Delay 1 hr, 0 = Restart Now / timer expired
+# ── Show dialog ────────────────────────────────────────────────────────────────
 show_dialog() {
     local PREV_DELAY="$1"
-
-    local HEADER="CROSS CHURCH — NORTH FORT WORTH"
     local BODY="ProPresenter will be force-quit. Save your show now.
 
 Restarting automatically in 2 minutes if no action is taken."
@@ -45,9 +44,8 @@ Restarting automatically in 2 minutes if no action is taken."
 ${BODY}"
     fi
 
-    local RESULT
-    RESULT=$(osascript <<ASEOF
-set dialogResult to display dialog "${BODY}" with title "${HEADER}" buttons {"Delay 10 min", "Delay 1 hr", "Restart Now"} default button "Restart Now" giving up after 120 with icon caution
+    osascript > "$RESULT_FILE" <<ASEOF
+set dialogResult to display dialog "${BODY}" with title "CROSS CHURCH — NORTH FORT WORTH" buttons {"Delay 10 min", "Delay 1 hr", "Restart Now"} default button "Restart Now" giving up after 120 with icon caution
 if gave up of dialogResult then
     return "0"
 end if
@@ -60,18 +58,15 @@ else
     return "0"
 end if
 ASEOF
-)
-    echo "$RESULT"
 }
 
-# ── Main loop — re-shows dialog after each delay ───────────────────────────────
+# ── Main loop ──────────────────────────────────────────────────────────────────
 PREV_DELAY=""
 
 while true; do
     NOTIF_PID=$(start_notifications)
-
-    EXIT_CODE=$(show_dialog "$PREV_DELAY")
-
+    show_dialog "$PREV_DELAY"
+    EXIT_CODE=$(cat "$RESULT_FILE")
     kill "$NOTIF_PID" 2>/dev/null
 
     case $EXIT_CODE in
@@ -86,6 +81,7 @@ while true; do
             sleep 3600
             ;;
         *)
+            rm -f "$RESULT_FILE"
             do_restart
             break
             ;;
