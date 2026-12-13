@@ -40,7 +40,7 @@ on run
 
         -- Launch dialog as a proper app bundle — macOS gives it immediate window server access
         -- open -n forces a new instance even if one is already open
-        do shell script "open -n -a " & quoted form of dialogApp & " --args " & quoted form of "Smaart" & " " & quoted form of "CROSS CHURCH  -  NORTH FORT WORTH" & " " & quoted form of prevDelay & " " & quoted form of resultFile
+        do shell script "open -n " & quoted form of dialogApp & " --args " & quoted form of "Smaart" & " " & quoted form of "CROSS CHURCH  -  NORTH FORT WORTH" & " " & quoted form of prevDelay & " " & quoted form of resultFile
 
         -- Poll for result; delay 1 yields to event loop so this app stays responsive
         set choiceStr to ""
