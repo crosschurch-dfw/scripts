@@ -1,8 +1,7 @@
 -- NFW Audio Computer - Scheduled Restart
 property campusTitle : "CROSS CHURCH - NORTH FORT WORTH"
-property lockFile : "/tmp/nfw_audio_restart.lock"
 
-on doRestart()
+on doRestart(lockFile)
     do shell script "rm -f " & lockFile
     display notification "Restarting now..." with title "Restarting" sound name "Basso"
     delay 2
@@ -15,15 +14,17 @@ on doRestart()
 end doRestart
 
 on run
+    set lockFile to (POSIX path of (path to home folder)) & "Documents/Scripts/.nfw_audio_restart.lock"
+
     -- Prevent multiple instances
     try
-        set lockExists to do shell script "test -f " & lockFile & " && echo yes || echo no"
+        set lockExists to do shell script "test -f " & quoted form of lockFile & " && echo yes || echo no"
         if lockExists is "yes" then
             display alert "Restart Already Scheduled" message "A restart countdown is already running in the background." as warning
             return
         end if
     end try
-    do shell script "touch " & lockFile
+    do shell script "touch " & quoted form of lockFile
 
     set prevDelay to ""
 
@@ -41,7 +42,7 @@ on run
         do shell script "kill " & notifPID & " 2>/dev/null; true"
 
         if gave up of dialogResult then
-            doRestart()
+            doRestart(lockFile)
             exit repeat
         end if
 
@@ -56,10 +57,10 @@ on run
             display notification "Restart delayed 1 hour. Dialog will return automatically." with title "Restart Delayed"
             delay 3600
         else
-            doRestart()
+            doRestart(lockFile)
             exit repeat
         end if
     end repeat
 
-    do shell script "rm -f " & lockFile
+    do shell script "rm -f " & quoted form of lockFile
 end run
