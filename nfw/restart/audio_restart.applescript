@@ -14,8 +14,12 @@ end doRestart
 
 on run
     set lockFile to (POSIX path of (path to home folder)) & "Documents/Scripts/.nfw_audio_restart.lock"
-    -- Launch the restart_dialog.app bundle (nested inside this app's Resources)
-    set dialogApp to (POSIX path of (path to me)) & "Contents/Resources/restart_dialog.app"
+
+    -- Install/refresh restart_dialog.app into Application Support so macOS allows open -n
+    set helperDir to (POSIX path of (path to application support folder from user domain)) & "CCDFW/"
+    set dialogApp to helperDir & "restart_dialog.app"
+    set bundledHelper to (POSIX path of (path to me)) & "Contents/Resources/restart_dialog.app"
+    do shell script "mkdir -p " & quoted form of helperDir & " && rsync -a --delete " & quoted form of bundledHelper & "/ " & quoted form of dialogApp & " && xattr -r -d com.apple.quarantine " & quoted form of dialogApp & " 2>/dev/null; true"
 
     -- Prevent multiple instances
     try
