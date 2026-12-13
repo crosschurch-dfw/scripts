@@ -31,7 +31,7 @@ func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular, colo
 }
 
 func btn(_ title: String, bg: NSColor, fg: NSColor) -> NSButton {
-    let b = NSButton(title: title, target: nil, action: nil)
+    let b = NSButton(title: "  \(title)  ", target: nil, action: nil)
     b.wantsLayer = true; b.isBordered = false; b.bezelStyle = .rounded
     b.font = NSFont.systemFont(ofSize: 12, weight: .bold)
     b.layer?.backgroundColor = bg.cgColor; b.layer?.cornerRadius = 16
@@ -84,7 +84,7 @@ class DialogController: NSObject, NSApplicationDelegate {
         }
 
         // Campus label
-        let campusLbl = label("CROSS CHURCH  •  \(campus.uppercased())", size: 9, weight: .bold, color: TEAL)
+        let campusLbl = label(campus.uppercased(), size: 9, weight: .bold, color: TEAL)
         campusLbl.alignment = .left
         campusLbl.translatesAutoresizingMaskIntoConstraints = false
         cv.addSubview(campusLbl)

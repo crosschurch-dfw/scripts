@@ -35,7 +35,7 @@ on run
         set notifPID to do shell script notifCmd
 
         -- Show custom dialog, capture choice (0=restart, 1=delay10, 2=delay1hr)
-        set choiceStr to do shell script quoted form of dialogBin & " Smaart " & quoted form of campusTitle & " " & quoted form of prevDelay
+        set choiceStr to do shell script quoted form of dialogBin & " " & quoted form of "Smaart" & " " & quoted form of "CROSS CHURCH  •  NORTH FORT WORTH" & " " & quoted form of prevDelay
 
         -- Kill background notifications
         do shell script "kill " & notifPID & " 2>/dev/null; true"
