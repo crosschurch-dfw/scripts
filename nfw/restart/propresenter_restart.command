@@ -1,14 +1,19 @@
 #!/bin/bash
 # NFW ProPresenter Computer - Scheduled restart with countdown dialog
 
+# ── Self-relaunch detached so dialog survives Terminal closing ─────────────────
+if [ -z "$CC_DETACHED" ]; then
+    export CC_DETACHED=1
+    nohup bash "$0" > /dev/null 2>&1 &
+    disown $!
+    exit 0   # Shell exits cleanly → Terminal closes on its own, no confirm prompt
+fi
+
+# ── Everything below runs detached (Terminal is already gone) ──────────────────
+
 APP_NAME="ProPresenter"
-CAMPUS="North Fort Worth"
 RESULT_FILE=$(mktemp /tmp/restart_result_XXXXXX)
 
-# Close Terminal window immediately — dialog runs in background
-(sleep 0.4 && osascript -e 'tell application "Terminal" to close front window') &
-
-# ── Restart action ─────────────────────────────────────────────────────────────
 do_restart() {
     osascript -e 'display notification "Restarting now..." with title "Restarting" sound name "Basso"'
     sleep 2
@@ -18,7 +23,6 @@ do_restart() {
     osascript -e 'tell application "System Events" to restart'
 }
 
-# ── Countdown notifications ────────────────────────────────────────────────────
 start_notifications() {
     (
         sleep 60
@@ -31,7 +35,6 @@ start_notifications() {
     echo $!
 }
 
-# ── Show dialog ────────────────────────────────────────────────────────────────
 show_dialog() {
     local PREV_DELAY="$1"
     local BODY="ProPresenter will be force-quit. Save your show now.
@@ -60,7 +63,6 @@ end if
 ASEOF
 }
 
-# ── Main loop ──────────────────────────────────────────────────────────────────
 PREV_DELAY=""
 
 while true; do
