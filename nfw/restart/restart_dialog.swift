@@ -1,5 +1,7 @@
 import Cocoa
 
+let BUILD = "1.5"
+
 let args = CommandLine.arguments
 let appName   = args.count > 1 ? args[1] : "the app"
 let campus    = args.count > 2 ? args[2] : ""
@@ -53,7 +55,7 @@ class DialogController: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
 
         let hasBanner = !prevDelay.isEmpty
-        let h: CGFloat = hasBanner ? 358 : 332
+        let h: CGFloat = hasBanner ? 378 : 352
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: h),
                           styleMask: [.titled], backing: .buffered, defer: false)
         window.title = "Scheduled Restart"
@@ -155,21 +157,36 @@ class DialogController: NSObject, NSApplicationDelegate {
                                       countdown.centerXAnchor.constraint(equalTo: cv.centerXAnchor)])
 
         // Buttons
-        let b10  = btn("Delay 10 min", bg: BTNBG, fg: TEXT)
-        let b1hr = btn("Delay 1 hr",   bg: BTNBG, fg: TEXT)
-        let bNow = btn("Restart Now",  bg: TEAL,  fg: .white)
+        let b10   = btn("Delay 10 min",  bg: BTNBG, fg: TEXT)
+        let b1hr  = btn("Delay 1 hr",    bg: BTNBG, fg: TEXT)
+        let bCxl  = btn("Cancel  ⌘⇧~",  bg: BTNBG, fg: MUTED)
+        let bNow  = btn("Restart Now",   bg: TEAL,  fg: .white)
         b10.target  = self; b10.action  = #selector(delay10)
         b1hr.target = self; b1hr.action = #selector(delay1hr)
+        bCxl.target = self; bCxl.action = #selector(cancelRestart)
         bNow.target = self; bNow.action = #selector(restartNow)
+        // Global abort shortcut: Cmd+Shift+~ (tilde key)
+        bCxl.keyEquivalent = "~"
+        bCxl.keyEquivalentModifierMask = [.command]
 
         let spacer = NSView(); spacer.translatesAutoresizingMaskIntoConstraints = false
-        let btnRow = NSStackView(views: [b10, b1hr, spacer, bNow])
+        let btnRow = NSStackView(views: [b10, b1hr, spacer, bCxl, bNow])
         btnRow.orientation = .horizontal; btnRow.spacing = 10
         btnRow.translatesAutoresizingMaskIntoConstraints = false
         cv.addSubview(btnRow)
         NSLayoutConstraint.activate([btnRow.topAnchor.constraint(equalTo: countdown.bottomAnchor, constant: 16),
                                       btnRow.leadingAnchor.constraint(equalTo: cv.leadingAnchor, constant: 24),
                                       btnRow.trailingAnchor.constraint(equalTo: cv.trailingAnchor, constant: -24)])
+
+        // Build label
+        let buildLbl = label("build \(BUILD)", size: 9, color: NSColor(srgbRed: 190/255, green: 188/255, blue: 178/255, alpha: 1))
+        buildLbl.alignment = .right
+        buildLbl.translatesAutoresizingMaskIntoConstraints = false
+        cv.addSubview(buildLbl)
+        NSLayoutConstraint.activate([
+            buildLbl.topAnchor.constraint(equalTo: btnRow.bottomAnchor, constant: 10),
+            buildLbl.trailingAnchor.constraint(equalTo: cv.trailingAnchor, constant: -24)
+        ])
 
         window.center(); window.makeKeyAndOrderFront(nil)
 
@@ -192,9 +209,10 @@ class DialogController: NSObject, NSApplicationDelegate {
         NSApp.terminate(nil)
     }
 
-    @objc func delay10()    { finish(1) }
-    @objc func delay1hr()   { finish(2) }
-    @objc func restartNow() { finish(0) }
+    @objc func delay10()       { finish(1) }
+    @objc func delay1hr()      { finish(2) }
+    @objc func cancelRestart() { finish(3) }
+    @objc func restartNow()    { finish(0) }
 }
 
 func pin(_ v: NSView, to cv: NSView, top: CGFloat? = nil, below: NSView? = nil, h: CGFloat) {

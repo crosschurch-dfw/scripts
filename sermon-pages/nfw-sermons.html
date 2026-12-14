@@ -111,6 +111,8 @@
 #ccsl .bl-name{font-family:'Montserrat',Arial,sans-serif;font-size:14px;font-weight:400;color:var(--text);line-height:1.2;letter-spacing:.01em}
 #ccsl .bl-count{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);opacity:0;transition:opacity .2s}
 #ccsl .bl-card:hover .bl-count,#ccsl .bl-card.active .bl-count{opacity:1}
+#ccsl .bl-card[data-empty="true"]{opacity:.55}
+#ccsl .bl-card[data-empty="true"]:hover{opacity:.8;transform:none}
 #ccsl .bl-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;margin-top:2px;width:fit-content}
 #ccsl .bl-ot{background:var(--tag-ot-bg);color:var(--tag-ot-tx)}
 #ccsl .bl-nt{background:var(--tag-nt-bg);color:var(--tag-nt-tx)}
@@ -428,11 +430,12 @@ function processDateView(videos){
 }
 
 function processBookView(videos){
+  // Seed all 66 books so every book shows in Biblical order, even with 0 sermons
   const map={};
+  for(const b of BOOKS) map[b.n]={book:b,sermons:[]};
   for(const v of videos){
     const bk=detectBook(v.name,v.description);
     if(!bk)continue;
-    if(!map[bk.n])map[bk.n]={book:bk,sermons:[]};
     const scr=extractScripture(v.name,v.description)||bk.n;
     map[bk.n].sermons.push({id:vimId(v),title:v.name,scripture:scr,thumb:thumbUrl(v),embed:v.embed?.html||''});
   }
@@ -573,7 +576,7 @@ function renderBooks(){
     const tagCls=g.book.t==='OT'?'bl-ot':'bl-nt';
     const tagLbl=g.book.t==='OT'?'Old Testament':'New Testament';
     const count=g.sermons.length;
-    return`<div class="bl-card" data-book="${g.book.n}" tabindex="0" role="button" aria-expanded="false">
+    return`<div class="bl-card${!count?' bl-empty':''}" data-book="${g.book.n}" data-empty="${!count}" tabindex="0" role="button" aria-expanded="false">
       <div class="bl-thumb"><div class="bl-tbg" style="${bgStyle}"></div><div class="bl-overlay"></div></div>
       <div class="bl-info">
         <div class="bl-name">${g.book.n}</div>
@@ -607,6 +610,19 @@ function selectBookCard(bookName,cardEl){
   if(!group)return;
   document.getElementById('ccblPanelTitle').textContent=bookName;
   const list=document.getElementById('ccblSermons');
+  if(!group.sermons.length){
+    list.innerHTML='<div class="sl-msg" style="padding:24px 0"><p style="margin:0;color:var(--text-3)">No messages from '+bookName+' are available yet — check back soon.</p></div>';
+    panel.classList.remove('open');
+    const allCards=[...document.querySelectorAll('#ccblGrid .bl-card')];
+    const clickedTop=cardEl.getBoundingClientRect().top;
+    const rowCards=allCards.filter(c=>Math.abs(c.getBoundingClientRect().top-clickedTop)<10);
+    rowCards[rowCards.length-1].after(panel);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      panel.classList.add('open');
+      setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+    }));
+    return;
+  }
   list.innerHTML=group.sermons.map(s=>`
     <div class="bl-sermon" data-id="${s.id}" tabindex="0" role="button">
       <div class="bl-svid">
